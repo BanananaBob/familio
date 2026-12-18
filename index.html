@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <base href="/familio/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Familio – Familienplaner">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Familio">
+  <meta name="theme-color" content="#F5FBF7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1513" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Familio</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #F5FBF7; --fg: #3F4945; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0F1513; --fg: #BFC9C4; } }
+    :root.hell { --bg: #F5FBF7; --fg: #3F4945; color-scheme: light; }
+    :root.dunkel { --bg: #0F1513; --fg: #BFC9C4; color-scheme: dark; }
+    html, body { margin: 0; height: 100%; background: var(--bg); }
+    #laden { position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      font: 500 15px -apple-system, system-ui, sans-serif; color: var(--fg); }
+    #laden img { width: 96px; height: 96px; border-radius: 22px; }
+    #laden.fehler { padding: 24px; text-align: center; }
+  </style>
+  <script>
+    // Zuletzt gewähltes Design (hell/dunkel, Hintergrund) sofort anwenden.
+    try {
+      var f = (localStorage.getItem('familio-farbe') || '').split('|');
+      if (/^#[0-9a-f]{6}$/i.test(f[0])) {
+        var r = document.documentElement;
+        r.className = f[1] === 'dark' ? 'dunkel' : 'hell';
+        r.style.setProperty('--bg', f[0]);
+        var m = document.querySelectorAll('meta[name="theme-color"]');
+        for (var i = 0; i < m.length; i++) { m[i].removeAttribute('media'); m[i].content = f[0]; }
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="laden"><img src="icons/Icon-192.png" alt=""><span>Familio wird geladen …</span></div>
+  <script>
+    // Offline-Fähigkeit: eigener Service Worker (sw.js).
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+    // Ladeanzeige entfernen, sobald Flutter das erste Bild zeichnet.
+    window.addEventListener('flutter-first-frame', function () {
+      var l = document.getElementById('laden');
+      if (l) l.remove();
+    });
+    setTimeout(function () {
+      var l = document.getElementById('laden');
+      if (l) { l.className = 'fehler';
+        l.querySelector('span').textContent =
+          'Das Laden dauert ungewöhnlich lange. Bitte Internet prüfen und die App neu öffnen.'; }
+    }, 30000);
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
